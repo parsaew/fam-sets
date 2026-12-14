@@ -183,8 +183,11 @@
       <!-- Series Switcher -->
       <div id="seriesBar" class="flex flex-wrap items-center gap-2 pt-3 mt-3 border-t border-[var(--border)] text-xs"></div>
 
-      <!-- Sheet Tabs -->
+      <!-- Sheet Tabs (Overview + Yoyaku) -->
       <div id="tabsBar" class="tab-scroll flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-1 mt-2 border-t border-[var(--border)]/50"></div>
+
+      <!-- Dedicated Ben Sims — Run It Red Separate Tabs -->
+      <div id="rirTabsBar" class="tab-scroll flex items-center gap-1.5 overflow-x-auto pt-2 pb-1 mt-1.5 border-t border-[var(--error)]/25"></div>
     </div>
 
     <!-- Active Sheet Banner -->
@@ -268,6 +271,7 @@
 
     const seriesBar = document.getElementById('seriesBar');
     const tabsBar = document.getElementById('tabsBar');
+    const rirTabsBar = document.getElementById('rirTabsBar');
     const sheetBanner = document.getElementById('sheetBanner');
     const tableHead = document.getElementById('tableHead');
     const tableBody = document.getElementById('tableBody');
@@ -503,17 +507,22 @@
     }
 
     function renderTabs() {
-      const items = [
-        { name: 'Overview', label: '◈ Overview', count: DATA.sets.length },
-        { name: 'Bangers', label: '⭐ Bangers', count: _bangerCount },
+      const vSets = visibleSets();
+      const yoyakuSets = vSets.filter(s => (s.series || 'Yoyaku Instore') === 'Yoyaku Instore');
+      const rirSets = vSets.filter(s => s.series === 'Ben Sims — Run It Red');
+
+      const mainItems = [
+        { name: 'Overview', label: '◈ Overview', count: vSets.length },
+        { name: 'Bangers', label: '⭐ Bangers', count: countBangersInSets(vSets) },
         { name: 'Discrepancies', label: '! Discrepancies', count: DATA.discrepancies.length },
-        ...DATA.sets.map(s => ({
+        ...yoyakuSets.map(s => ({
           name: s.sheet,
           label: s.sheet,
           count: s.tracks.length
         }))
       ];
-      tabsBar.innerHTML = items.map(it => {
+
+      tabsBar.innerHTML = mainItems.map(it => {
         const active = it.name === activeSheet && !globalSearchToggle.checked;
         const cls = active
           ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold shadow-sm border border-transparent'
@@ -523,12 +532,34 @@
           <span class="px-1.5 py-0.2 rounded-md text-[10px] font-mono ${active ? 'bg-black/20 text-[var(--primary-foreground)]' : 'bg-[var(--sidebar)] text-[var(--muted-foreground)]'}">${it.count}</span>
         </button>`;
       }).join('');
-      tabsBar.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          globalSearchToggle.checked = false;
-          activeSheet = btn.dataset.sheet;
-          renderTabs();
-          renderActiveSheet();
+
+      if (rirTabsBar) {
+        if (rirSets.length === 0) {
+          rirTabsBar.classList.add('hidden');
+          rirTabsBar.innerHTML = '';
+        } else {
+          rirTabsBar.classList.remove('hidden');
+          rirTabsBar.innerHTML = `<span class="text-[11px] font-mono uppercase tracking-wider text-[var(--error)] font-semibold whitespace-nowrap mr-1">🔥 Run It Red:</span>` + rirSets.map(s => {
+            const active = s.sheet === activeSheet && !globalSearchToggle.checked;
+            const cls = active
+              ? 'bg-[var(--error)] text-white font-semibold shadow-sm border border-transparent'
+              : 'bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--error)]/30 hover:border-[var(--error)]';
+            return `<button data-sheet="${esc(s.sheet)}" class="pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs whitespace-nowrap ${cls}">
+              <span>${esc(s.sheet)}</span>
+              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-mono ${active ? 'bg-black/25 text-white' : 'bg-[var(--sidebar)] text-[var(--muted-foreground)]'}">${s.tracks.length}</span>
+            </button>`;
+          }).join('');
+        }
+      }
+
+      [tabsBar, rirTabsBar].filter(Boolean).forEach(bar => {
+        bar.querySelectorAll('button[data-sheet]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            globalSearchToggle.checked = false;
+            activeSheet = btn.dataset.sheet;
+            renderTabs();
+            renderActiveSheet();
+          });
         });
       });
     }
@@ -669,7 +700,10 @@
           <tr data-qidx="${idx}" class="row-hover hover:bg-[var(--sidebar)]/60">
             <td class="px-3 py-2.5 font-mono text-[var(--muted-foreground)]">${idx + 1}</td>
             <td class="px-3 py-2.5">
-              <button data-jump="${esc(s.sheet)}" class="text-[var(--foreground)] hover:text-[var(--primary)] font-semibold text-left transition">${esc(s.title)}</button>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-mono uppercase tracking-wide ${s.series === 'Ben Sims — Run It Red' ? 'bg-[var(--error)]/15 text-[var(--error)] border border-[var(--error)]/30' : 'bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30'}">${s.series === 'Ben Sims — Run It Red' ? 'RUN IT RED' : 'YOYAKU'}</span>
+                <button data-jump="${esc(s.sheet)}" class="text-[var(--foreground)] hover:text-[var(--primary)] font-semibold text-left transition">${esc(s.title)}</button>
+              </div>
               <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate max-w-md">${esc(s.source)}</div>
             </td>
             <td class="px-3 py-2.5 whitespace-nowrap text-[var(--muted-foreground)]">${esc(s.date)}</td>
@@ -843,25 +877,7 @@
       const playFullSc = document.getElementById('playFullSetScBtn');
       if (playFullSc && setObj.soundcloud_url) {
         playFullSc.addEventListener('click', () => {
-          const prevQ = currentQueue;
-          currentQueue = [{
-            artist: setObj.artist,
-            title: setObj.title,
-            tc: '00:00:00',
-            label: setObj.genre,
-            bpm: '',
-            dur: setObj.duration,
-            setName: setObj.sheet,
-            setYtId: setObj.video_id || null,
-            setScUrl: setObj.soundcloud_url,
-            setSecs: 0,
-            trackYtId: null,
-            scUrl: null,
-            bcUrl: null,
-            bcEmbed: null,
-          }];
-          openMiniPlayer(0, 'set_sc');
-          currentQueue = prevQ;
+          playFullSetDirect(setObj, 'set_sc');
         });
       }
 
@@ -937,7 +953,12 @@
     filterPills.querySelectorAll('button').forEach(btn => {
       btn.addEventListener('click', () => {
         statusFilter = btn.dataset.filter;
-            renderFilterPills();
+        if (statusFilter === 'banger' && (activeSheet === 'Overview' || activeSheet === 'Discrepancies')) {
+          activeSheet = 'Bangers';
+          globalSearchToggle.checked = false;
+          renderTabs();
+        }
+        renderFilterPills();
         renderActiveSheet();
       });
     });
@@ -1205,6 +1226,36 @@
       if (!url) return null;
       const m = String(url).match(/[?&]v=([A-Za-z0-9_-]{11})/);
       return m ? m[1] : null;
+    }
+
+    function playFullSetDirect(setObj, mode) {
+      if (!setObj || !setObj.soundcloud_url) return;
+      currentMode = 'set_sc';
+      const nextLoadedKey = `set_sc:${setObj.soundcloud_url}`;
+      const embedUrl = `https://w.soundcloud.com/player/?url=${encodeURIComponent(setObj.soundcloud_url)}&color=%236366f1&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+      mpTitle.textContent = setObj.title;
+      mpSub.textContent = `${setObj.sheet} · Full SoundCloud Set`;
+      mpMetaLine.textContent = [setObj.duration || '', setObj.genre || ''].filter(Boolean).join(' · ');
+      mpExternal.href = setObj.soundcloud_url;
+      mpExternal.textContent = '↗ SoundCloud Set';
+      mpModeToggle.classList.add('hidden');
+      mpScToggle.classList.add('hidden');
+      mpBcToggle.classList.add('hidden');
+      mpPlayPause.classList.remove('hidden');
+      mpSeekRow.classList.remove('hidden');
+      mpIframeBox.className = 'w-full max-w-lg h-[126px] rounded-xl overflow-hidden border border-[var(--border)] bg-black shrink-0';
+      miniPlayer.classList.remove('hidden');
+      document.body.classList.add('has-player');
+      document.querySelectorAll('tr.playing-row').forEach(r => r.classList.remove('playing-row'));
+      currentQueueIdx = 0;
+      activeLoadedKey = nextLoadedKey;
+      pendingScSeekMs = null;
+      mpPaused = false;
+      updatePauseBtn();
+      mpCurSec = 0;
+      mpDurSec = durToSeconds(setObj.duration) || 7170;
+      updateSeekUI(0, mpDurSec);
+      mpIframe.src = embedUrl;
     }
 
     function loadQueueItem(idx, preferredMode) {
