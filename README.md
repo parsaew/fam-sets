@@ -18,7 +18,7 @@
 
 ### ✨ Features
 - **⭐ Top 223 Verified Bangers Tab** — Ranked objectively by verified YouTube views & SoundCloud play counts (`⭐⭐⭐` ≥200K · `⭐⭐` ≥75K · `⭐` ≥30K or multi-set).
-- **Strictly Audited Direct Links Only (Zero Search Links)** — Verified YouTube (`1,997`), Bandcamp (`1,440` with inline dark players), SoundCloud (`573`), and Discogs (`219`) track links + `58` official SoundCloud full-set links + `2,572` track durations.
+- **Strictly Audited Direct Links Only (Zero Search Links)** — Verified YouTube (`1,997`), Bandcamp (`1,440` with inline dark players), SoundCloud (`573`), and Discogs (`2,381`) track links + `58` official SoundCloud full-set links + `2,572` track durations.
 - **Built-in Docked Mini-Player** — Play individual tracks or full sets on YouTube, SoundCloud & Bandcamp with live seek bar (`-15s` / `+15s`) and auto-highlighting.
 
 ### ⌨️ Keyboard Shortcuts
